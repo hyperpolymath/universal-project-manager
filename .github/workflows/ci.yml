@@ -94,6 +94,11 @@ jobs:
         uses: dtolnay/rust-toolchain@4be9e76fd7c4901c61fb841f559994984270fce7 # stable
         with:
           components: rustfmt, clippy
+      - name: Setup Bun
+        if: ${{ hashFiles('bun.lock', 'bun.lockb') != '' }}
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
       - name: Install dependencies
         run: |
           chmod +x ci-scripts/*.sh
@@ -151,6 +156,11 @@ jobs:
           key: ${{ runner.os }}-deps-${{ hashFiles('**/package-lock.json', '**/requirements*.txt', '**/go.sum', '**/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-deps-
+      - name: Setup Bun
+        if: ${{ hashFiles('bun.lock', 'bun.lockb') != '' }}
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
       - name: Install dependencies
         run: |
           chmod +x ci-scripts/*.sh
@@ -184,6 +194,11 @@ jobs:
       - name: Setup Rust
         if: needs.detect.outputs.has_rust == 'true'
         uses: dtolnay/rust-toolchain@4be9e76fd7c4901c61fb841f559994984270fce7 # stable
+      - name: Setup Bun
+        if: ${{ hashFiles('bun.lock', 'bun.lockb') != '' }}
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
       - name: Install dependencies
         run: |
           chmod +x ci-scripts/*.sh

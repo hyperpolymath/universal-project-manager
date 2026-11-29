@@ -124,7 +124,7 @@ detect_package_managers() {
     [[ -f "$PROJECT_ROOT/package-lock.json" ]] && managers+=("npm")
     [[ -f "$PROJECT_ROOT/yarn.lock" ]] && managers+=("yarn")
     [[ -f "$PROJECT_ROOT/pnpm-lock.yaml" ]] && managers+=("pnpm")
-    [[ -f "$PROJECT_ROOT/bun.lockb" ]] && managers+=("bun")
+    [[ -f "$PROJECT_ROOT/bun.lock" || -f "$PROJECT_ROOT/bun.lockb" ]] && managers+=("bun")
 
     # Python ecosystem
     [[ -f "$PROJECT_ROOT/requirements.txt" ]] && managers+=("pip")

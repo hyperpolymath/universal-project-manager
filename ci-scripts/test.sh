@@ -44,7 +44,7 @@ run_nodejs_tests() {
     # Detect package manager
     [[ -f "pnpm-lock.yaml" ]] && npm_cmd="pnpm"
     [[ -f "yarn.lock" ]] && npm_cmd="yarn"
-    [[ -f "bun.lockb" ]] && npm_cmd="bun"
+    [[ -f "bun.lock" || -f "bun.lockb" ]] && npm_cmd="bun"
 
     # Check package.json for test script
     if [[ -f "package.json" ]]; then

@@ -29,15 +29,15 @@ setup_nodejs() {
 
     cd "$PROJECT_ROOT"
 
-    if [[ -f "pnpm-lock.yaml" ]]; then
+    if [[ -f "bun.lock" || -f "bun.lockb" ]]; then
+        log_info "Using bun..."
+        bun install --frozen-lockfile
+    elif [[ -f "pnpm-lock.yaml" ]]; then
         log_info "Using pnpm..."
         pnpm install --frozen-lockfile 2>/dev/null || pnpm install
     elif [[ -f "yarn.lock" ]]; then
         log_info "Using yarn..."
         yarn install --frozen-lockfile 2>/dev/null || yarn install
-    elif [[ -f "bun.lockb" ]]; then
-        log_info "Using bun..."
-        bun install --frozen-lockfile 2>/dev/null || bun install
     elif [[ -f "package-lock.json" ]]; then
         log_info "Using npm ci..."
         npm ci 2>/dev/null || npm install
