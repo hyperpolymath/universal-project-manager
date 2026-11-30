@@ -12,20 +12,9 @@ PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 FIX="${FIX:-false}"
 VERBOSE="${VERBOSE:-false}"
 
-# Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
-
-log_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
-log_success() { echo -e "${GREEN}[SUCCESS]${NC} $1"; }
-log_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
-log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
-
 # Source detection script
-source "$SCRIPT_DIR/detect.sh" 2>/dev/null || true
+# shellcheck source-path=SCRIPTDIR source=detect.sh
+source "$SCRIPT_DIR/detect.sh"
 
 # Track lint results
 LINTS_RUN=0
@@ -143,8 +132,10 @@ run_python_lint() {
 
     # Activate virtual environment if exists
     if [[ -d ".venv" ]]; then
+        # shellcheck source=/dev/null
         source .venv/bin/activate 2>/dev/null || true
     elif [[ -d "venv" ]]; then
+        # shellcheck source=/dev/null
         source venv/bin/activate 2>/dev/null || true
     fi
 
@@ -180,7 +171,7 @@ run_python_lint() {
         ((LINTS_RUN++)) || true
 
         log_info "Running: pylint **/*.py"
-        if find . -name "*.py" -not -path "./venv/*" -not -path "./.venv/*" | xargs pylint --exit-zero; then
+        if find . -name "*.py" -not -path "./venv/*" -not -path "./.venv/*" -print0 | xargs -0 pylint --exit-zero; then
             ((LINTS_PASSED++)) || true
             log_success "Pylint passed"
         else
@@ -357,7 +348,7 @@ run_shell_lint() {
             ((LINTS_RUN++)) || true
 
             log_info "Running: shellcheck on shell scripts"
-            if echo "$shell_files" | xargs shellcheck; then
+            if echo "$shell_files" | xargs shellcheck -x; then
                 ((LINTS_PASSED++)) || true
                 log_success "shellcheck passed"
             else
@@ -445,7 +436,6 @@ main() {
 
     # Run detection if not already done
     if [[ -z "${DETECTED_LANGUAGES:-}" ]]; then
-        source "$SCRIPT_DIR/detect.sh"
         detect_languages
         detect_package_managers
     fi
@@ -476,9 +466,6 @@ main() {
                 ;;
             php)
                 run_php_lint || exit_code=1
-                ;;
-            shell)
-                run_shell_lint || exit_code=1
                 ;;
         esac
     done

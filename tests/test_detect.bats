@@ -133,8 +133,8 @@ teardown() {
     [[ -n "$PRIMARY_LANGUAGE" ]]
 }
 
-@test "generate_json_output produces valid JSON structure" {
-    touch "$TEST_TEMP/package.json"
+@test "generate_json_output preserves comma-separated values in JSON strings" {
+    touch "$TEST_TEMP/package.json" "$TEST_TEMP/requirements.txt"
     detect_languages
     detect_package_managers
     detect_test_frameworks
@@ -143,7 +143,27 @@ teardown() {
     output=$(generate_json_output)
 
     # Check it contains expected keys
-    [[ "$output" == *'"languages"'* ]]
+    [[ "$output" == *'"languages": "javascript,python"'* ]]
     [[ "$output" == *'"primary_language"'* ]]
     [[ "$output" == *'"package_managers"'* ]]
+}
+
+@test "CI test runner discovers suites in tests and test without another detected language" {
+    mkdir -p "$TEST_TEMP/tests/nested suite" "$TEST_TEMP/test"
+    printf '@test "plural directory" { true; }\n' > "$TEST_TEMP/tests/nested suite/check.bats"
+    printf '@test "legacy directory" { true; }\n' > "$TEST_TEMP/test/check.bats"
+
+    run bash "$TEST_DIR/../ci-scripts/test.sh" --coverage --ci
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == *"ok 1 plural directory"* ]]
+    [[ "$output" == *"ok 2 legacy directory"* ]]
+}
+
+@test "CI test runner returns 1 when a discovered suite fails" {
+    mkdir -p "$TEST_TEMP/tests"
+    printf '@test "failing shell test" { false; }\n' > "$TEST_TEMP/tests/check.bats"
+
+    run bash "$TEST_DIR/../ci-scripts/test.sh" --ci
+    [[ "$status" -eq 1 ]]
+    [[ "$output" == *"not ok 1 failing shell test"* ]]
 }

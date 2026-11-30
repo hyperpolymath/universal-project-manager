@@ -127,7 +127,6 @@ compare_tags() {
     local source_tags mirror_tags
     local missing_in_mirror=()
     local missing_in_source=()
-    local tag_mismatch=()
 
     # Get tag lists
     source_tags=$(git tag -l --sort=-creatordate 2>/dev/null || true)
@@ -253,7 +252,7 @@ generate_report() {
         echo ""
 
         echo "Recent commits (source):"
-        git log --oneline -10 "$SOURCE_REMOTE/$(git symbolic-ref refs/remotes/$SOURCE_REMOTE/HEAD 2>/dev/null | sed "s|refs/remotes/$SOURCE_REMOTE/||" || echo main)" 2>/dev/null || echo "N/A"
+        git log --oneline -10 "$SOURCE_REMOTE/$(git symbolic-ref "refs/remotes/$SOURCE_REMOTE/HEAD" 2>/dev/null | sed "s|refs/remotes/$SOURCE_REMOTE/||" || echo main)" 2>/dev/null || echo "N/A"
 
     } > "$report_file"
 

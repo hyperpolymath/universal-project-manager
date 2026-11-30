@@ -13,20 +13,9 @@ COVERAGE="${COVERAGE:-false}"
 VERBOSE="${VERBOSE:-false}"
 CI="${CI:-false}"
 
-# Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
-
-log_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
-log_success() { echo -e "${GREEN}[SUCCESS]${NC} $1"; }
-log_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
-log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
-
 # Source detection script
-source "$SCRIPT_DIR/detect.sh" 2>/dev/null || true
+# shellcheck source-path=SCRIPTDIR source=detect.sh
+source "$SCRIPT_DIR/detect.sh"
 
 # Track test results
 TESTS_RUN=0
@@ -102,8 +91,10 @@ run_python_tests() {
 
     # Activate virtual environment if exists
     if [[ -d ".venv" ]]; then
+        # shellcheck source=/dev/null
         source .venv/bin/activate 2>/dev/null || true
     elif [[ -d "venv" ]]; then
+        # shellcheck source=/dev/null
         source venv/bin/activate 2>/dev/null || true
     fi
 
@@ -315,25 +306,32 @@ run_dotnet_tests() {
 
 # Run shell script tests (BATS)
 run_shell_tests() {
-    log_info "Running shell tests..."
     cd "$PROJECT_ROOT"
 
-    if [[ -d "test" ]] && find test -name "*.bats" 2>/dev/null | grep -q .; then
-        if command -v bats &>/dev/null; then
-            ((TESTS_RUN++)) || true
+    local bats_files=()
+    mapfile -d '' -t bats_files < <(find_bats_tests)
+    (( ${#bats_files[@]} > 0 )) || return 0
 
-            log_info "Running: bats test/"
-            if bats test/*.bats; then
-                ((TESTS_PASSED++)) || true
-                log_success "Shell tests passed"
-            else
-                ((TESTS_FAILED++)) || true
-                log_error "Shell tests failed"
-                return 1
-            fi
-        else
-            log_warn "BATS not installed, skipping shell tests"
+    if ! command -v bats &>/dev/null; then
+        if [[ "$CI" == "true" ]]; then
+            ((TESTS_RUN++)) || true
+            ((TESTS_FAILED++)) || true
+            log_error "Bats is required to run the discovered shell tests"
+            return 1
         fi
+        log_warn "Bats not installed, skipping shell tests"
+        return 0
+    fi
+
+    ((TESTS_RUN++)) || true
+    log_info "Running Bats shell tests..."
+    if bats "${bats_files[@]}"; then
+        ((TESTS_PASSED++)) || true
+        log_success "Shell tests passed"
+    else
+        ((TESTS_FAILED++)) || true
+        log_error "Shell tests failed"
+        return 1
     fi
 }
 
@@ -377,7 +375,6 @@ main() {
 
     # Run detection if not already done
     if [[ -z "${DETECTED_LANGUAGES:-}" ]]; then
-        source "$SCRIPT_DIR/detect.sh"
         detect_languages
         detect_package_managers
         detect_test_frameworks
@@ -418,11 +415,10 @@ main() {
             csharp)
                 run_dotnet_tests || exit_code=1
                 ;;
-            shell)
-                run_shell_tests || exit_code=1
-                ;;
         esac
     done
+
+    run_shell_tests || exit_code=1
 
     print_summary || exit_code=$?
 

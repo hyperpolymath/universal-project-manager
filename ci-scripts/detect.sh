@@ -213,15 +213,25 @@ detect_build_systems() {
     DETECTED_BUILD_SYSTEMS=$(IFS=','; echo "${systems[*]}")
 }
 
+# Find Bats suites in the conventional and legacy test directories.
+find_bats_tests() {
+    local dir
+    for dir in tests test; do
+        if [[ -d "$PROJECT_ROOT/$dir" ]]; then
+            find "$PROJECT_ROOT/$dir" -type f -name '*.bats' -print0
+        fi
+    done
+}
+
 # Generate JSON output
 generate_json_output() {
     cat <<EOF
 {
-  "languages": "$(echo "$DETECTED_LANGUAGES" | sed 's/,/", "/g')",
+  "languages": "$DETECTED_LANGUAGES",
   "primary_language": "$PRIMARY_LANGUAGE",
-  "package_managers": "$(echo "$DETECTED_PACKAGE_MANAGERS" | sed 's/,/", "/g')",
-  "test_frameworks": "$(echo "$DETECTED_TEST_FRAMEWORKS" | sed 's/,/", "/g')",
-  "build_systems": "$(echo "$DETECTED_BUILD_SYSTEMS" | sed 's/,/", "/g')"
+  "package_managers": "$DETECTED_PACKAGE_MANAGERS",
+  "test_frameworks": "$DETECTED_TEST_FRAMEWORKS",
+  "build_systems": "$DETECTED_BUILD_SYSTEMS"
 }
 EOF
 }

@@ -12,20 +12,9 @@ PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 BUILD_MODE="${BUILD_MODE:-release}"  # release or debug
 VERBOSE="${VERBOSE:-false}"
 
-# Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
-
-log_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
-log_success() { echo -e "${GREEN}[SUCCESS]${NC} $1"; }
-log_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
-log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
-
 # Source detection script
-source "$SCRIPT_DIR/detect.sh" 2>/dev/null || true
+# shellcheck source-path=SCRIPTDIR source=detect.sh
+source "$SCRIPT_DIR/detect.sh"
 
 # Build Node.js project
 build_nodejs() {
@@ -64,8 +53,10 @@ build_python() {
 
     # Activate virtual environment if exists
     if [[ -d ".venv" ]]; then
+        # shellcheck source=/dev/null
         source .venv/bin/activate 2>/dev/null || true
     elif [[ -d "venv" ]]; then
+        # shellcheck source=/dev/null
         source venv/bin/activate 2>/dev/null || true
     fi
 
@@ -239,7 +230,6 @@ main() {
 
     # Run detection if not already done
     if [[ -z "${DETECTED_LANGUAGES:-}" ]]; then
-        source "$SCRIPT_DIR/detect.sh"
         detect_languages
         detect_package_managers
         detect_build_systems
