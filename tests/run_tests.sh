@@ -66,7 +66,7 @@ run_shellcheck() {
         scripts=$(find "$PROJECT_ROOT/ci-scripts" -name "*.sh" 2>/dev/null || true)
 
         if [[ -n "$scripts" ]]; then
-            echo "$scripts" | xargs shellcheck
+            echo "$scripts" | xargs shellcheck -x
             log_success "shellcheck passed"
         fi
     else
