@@ -9,19 +9,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 
 # Source detection script
-source "$SCRIPT_DIR/detect.sh" 2>/dev/null || true
-
-# Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
-
-log_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
-log_success() { echo -e "${GREEN}[SUCCESS]${NC} $1"; }
-log_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
-log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
+# shellcheck source-path=SCRIPTDIR source=detect.sh
+source "$SCRIPT_DIR/detect.sh"
 
 # Setup Node.js dependencies
 setup_nodejs() {
@@ -29,15 +18,15 @@ setup_nodejs() {
 
     cd "$PROJECT_ROOT"
 
-    if [[ -f "pnpm-lock.yaml" ]]; then
+    if [[ -f "bun.lock" || -f "bun.lockb" ]]; then
+        log_info "Using bun..."
+        bun install --frozen-lockfile
+    elif [[ -f "pnpm-lock.yaml" ]]; then
         log_info "Using pnpm..."
         pnpm install --frozen-lockfile 2>/dev/null || pnpm install
     elif [[ -f "yarn.lock" ]]; then
         log_info "Using yarn..."
         yarn install --frozen-lockfile 2>/dev/null || yarn install
-    elif [[ -f "bun.lockb" ]]; then
-        log_info "Using bun..."
-        bun install --frozen-lockfile 2>/dev/null || bun install
     elif [[ -f "package-lock.json" ]]; then
         log_info "Using npm ci..."
         npm ci 2>/dev/null || npm install
@@ -63,8 +52,10 @@ setup_python() {
 
     # Activate virtual environment
     if [[ -d ".venv" ]]; then
+        # shellcheck source=/dev/null
         source .venv/bin/activate 2>/dev/null || true
     elif [[ -d "venv" ]]; then
+        # shellcheck source=/dev/null
         source venv/bin/activate 2>/dev/null || true
     fi
 
@@ -190,7 +181,6 @@ main() {
 
     # Run detection if not already done
     if [[ -z "${DETECTED_PACKAGE_MANAGERS:-}" ]]; then
-        source "$SCRIPT_DIR/detect.sh"
         detect_languages
         detect_package_managers
     fi
@@ -242,6 +232,17 @@ main() {
                 ;;
         esac
     done
+
+    # The Ubuntu Actions image supplies ShellCheck but may not supply Bats.
+    if [[ "${GITHUB_ACTIONS:-}" == "true" && "${RUNNER_OS:-}" == "Linux" ]] && ! command -v bats &>/dev/null; then
+        local bats_files=()
+        mapfile -d '' -t bats_files < <(find_bats_tests)
+        if (( ${#bats_files[@]} > 0 )); then
+            log_info "Installing Bats for shell tests..."
+            sudo -n apt-get update
+            sudo -n apt-get install -y bats
+        fi
+    fi
 
     if [[ $setup_count -eq 0 ]]; then
         log_warn "No recognized package managers found. Skipping dependency installation."
