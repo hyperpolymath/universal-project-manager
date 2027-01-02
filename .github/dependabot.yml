@@ -147,6 +147,7 @@ updates:
       - "hyperpolymath"
     open-pull-requests-limit: 10
 
+  # Maven/Java (if pom.xml exists)
   - package-ecosystem: "maven"
     directory: "/"
     schedule:
