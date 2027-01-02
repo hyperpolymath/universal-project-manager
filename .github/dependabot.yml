@@ -3,13 +3,6 @@
 
 version: 2
 
-registries:
-  # Define any private registries here if needed
-  # npm-registry:
-  #   type: npm-registry
-  #   url: https://npm.pkg.github.com
-  #   token: ${{ secrets.NPM_TOKEN }}
-
 updates:
   # GitHub Actions
   - package-ecosystem: "github-actions"
@@ -143,21 +136,6 @@ updates:
     labels:
       - "dependencies"
       - "php"
-    reviewers:
-      - "hyperpolymath"
-    open-pull-requests-limit: 10
-
-  # NuGet/.NET (if *.csproj exists)
-  - package-ecosystem: "nuget"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    commit-message:
-      prefix: "deps"
-      include: "scope"
-    labels:
-      - "dependencies"
-      - "dotnet"
     reviewers:
       - "hyperpolymath"
     open-pull-requests-limit: 10
