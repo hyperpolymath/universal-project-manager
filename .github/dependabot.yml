@@ -147,22 +147,6 @@ updates:
       - "hyperpolymath"
     open-pull-requests-limit: 10
 
-  # NuGet/.NET (if *.csproj exists)
-  - package-ecosystem: "nuget"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    commit-message:
-      prefix: "deps"
-      include: "scope"
-    labels:
-      - "dependencies"
-      - "dotnet"
-    reviewers:
-      - "hyperpolymath"
-    open-pull-requests-limit: 10
-
-  # Maven/Java (if pom.xml exists)
   - package-ecosystem: "maven"
     directory: "/"
     schedule:
